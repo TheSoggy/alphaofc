@@ -103,13 +103,13 @@ function formatShortHandLabel(score: number): string {
   }
 }
 
-function getRowMeta(cards: readonly Card[], row: RowId): RowMeta {
+function getRowMeta(cards: readonly Card[], row: RowId, evaluatedScore?: number): RowMeta {
   const cap = ROW_CAPACITY[row];
   if (cards.length !== cap) {
     return { score: null, label: null, royalty: 0, flBadge: false };
   }
   if (row === 0) {
-    const sc = eval3(cards[0], cards[1], cards[2]);
+    const sc = evaluatedScore ?? eval3(cards[0], cards[1], cards[2]);
     const roy = topRoyalty(sc);
     return {
       score: sc,
@@ -118,7 +118,7 @@ function getRowMeta(cards: readonly Card[], row: RowId): RowMeta {
       flBadge: qualifiesFantasylandTop(sc),
     };
   }
-  const sc = eval5(cards[0], cards[1], cards[2], cards[3], cards[4]);
+  const sc = evaluatedScore ?? eval5(cards[0], cards[1], cards[2], cards[3], cards[4]);
   const roy = row === 1 ? midRoyalty(sc) : botRoyalty(sc);
   return {
     score: sc,
@@ -215,9 +215,9 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
         { score: null, label: null, royalty: 0, flBadge: false },
       ]
     : [
-        getRowMeta(board.top, 0),
-        getRowMeta(board.mid, 1),
-        getRowMeta(board.bot, 2),
+        getRowMeta(board.top, 0, evalResult?.topScore ?? undefined),
+        getRowMeta(board.mid, 1, evalResult?.midScore ?? undefined),
+        getRowMeta(board.bot, 2, evalResult?.botScore ?? undefined),
       ];
 
   const liveFouled =

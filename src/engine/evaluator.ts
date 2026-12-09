@@ -355,6 +355,35 @@ export function checkStaysFL(topScore: number, botScore: number): boolean {
   return topCat === CAT_TRIPS || botCat >= CAT_QUADS;
 }
 
+function rowScoreOptions(cards: readonly Card[]): number[] {
+  const jokers = cards.flatMap((card, index) => (isJoker(card) ? [index] : []));
+  const working = cards.slice();
+  const score = () => working.length === 3
+    ? eval3Natural(working[0], working[1], working[2])
+    : eval5Natural(working[0], working[1], working[2], working[3], working[4]);
+  if (jokers.length === 0) return [score()];
+  const originals = cards.slice();
+  const used = new Set(cards.filter((card) => !isJoker(card)));
+  const scores = new Set<number>();
+  const visit = (depth: number): void => {
+    if (depth === jokers.length) {
+      scores.add(score());
+      return;
+    }
+    const index = jokers[depth];
+    for (let replacement = 0; replacement < 52; replacement++) {
+      if (used.has(replacement)) continue;
+      used.add(replacement);
+      working[index] = replacement;
+      visit(depth + 1);
+      used.delete(replacement);
+    }
+    working[index] = originals[index];
+  };
+  visit(0);
+  return [...scores];
+}
+
 export function describeHand(score: number, isTop = false): string {
   const cat = (score >>> 20) & 0xf;
   const v0 = (score >>> 16) & 0xf;
@@ -397,11 +426,32 @@ export function evaluateBoard(
       `Complete board requires 3/5/5 cards, got ${top.length}/${mid.length}/${bot.length}`,
     );
   }
-  const topScore = eval3(top[0], top[1], top[2]);
-  const midScore = eval5(mid[0], mid[1], mid[2], mid[3], mid[4]);
-  const botScore = eval5(bot[0], bot[1], bot[2], bot[3], bot[4]);
+  const topOptions = rowScoreOptions(top);
+  const midOptions = rowScoreOptions(mid);
+  const botOptions = rowScoreOptions(bot);
+  let topScore = Math.max(...topOptions);
+  let midScore = Math.max(...midOptions);
+  let botScore = Math.max(...botOptions);
+  let bestBoardScore = Number.NEGATIVE_INFINITY;
+  let hasValidAssignment = false;
+  for (const t of topOptions) {
+    for (const m of midOptions) {
+      if (m < t) continue;
+      for (const b of botOptions) {
+        if (b < m) continue;
+        const boardScore = t + m + b;
+        if (!hasValidAssignment || boardScore > bestBoardScore) {
+          hasValidAssignment = true;
+          bestBoardScore = boardScore;
+          topScore = t;
+          midScore = m;
+          botScore = b;
+        }
+      }
+    }
+  }
 
-  const fouled = botScore < midScore || midScore < topScore;
+  const fouled = !hasValidAssignment;
   const tRoy = fouled ? 0 : topRoyalty(topScore);
   const mRoy = fouled ? 0 : midRoyalty(midScore);
   const bRoy = fouled ? 0 : botRoyalty(botScore);

@@ -198,7 +198,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         <div>
           <div className="mb-1.5 text-xs text-zinc-400">Variant</div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {(
               [
                 ['pineapple', 'Pineapple'],
@@ -214,7 +214,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   haptics.tap();
                   onGameModeChange(mode);
                 }}
-                className={segBtn(gameMode === mode)}
+                className={`${segBtn(gameMode === mode)} w-full min-w-0 whitespace-nowrap`}
               >
                 {label}
               </button>
