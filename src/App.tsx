@@ -55,6 +55,18 @@ import { BotCancelledError, botClient } from './worker/botClient';
 
 const PREFS_KEY = 'alphaofc_prefs_v2';
 const STATS_KEY = 'alphaofc_stats_v2';
+const ANALYSIS_TIMEOUT_MS = 45_000;
+
+function withAnalysisTimeout<T>(operation: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<T>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('Analysis timed out. Please try again.'));
+      botClient.cancelPending();
+    }, ANALYSIS_TIMEOUT_MS);
+  });
+  return Promise.race([operation, timeout]).finally(() => clearTimeout(timer));
+}
 
 const DEFAULT_PREFS: UserPreferences = {
   numPlayers: 2,
@@ -240,14 +252,17 @@ export default function App() {
 
   useEffect(() => {
     coachReqIdRef.current++;
+    botClient.cancelPending();
     setDraftPlacements([]);
     setFlSortMode('none');
     setFoulPromptOpen(false);
-    setCoach((prev) =>
-      prev.candidates.length === 0 && !prev.error
-        ? prev
-        : { ...prev, candidates: [], error: null },
-    );
+    setCoach((prev) => ({
+      ...prev,
+      loading: false,
+      deepLoading: false,
+      candidates: [],
+      error: null,
+    }));
     if (match.activePlayer === 0 && match.dealtCards.length > 0) {
       setSelectedCard(match.dealtCards[0]);
       soundFx.playDeal();
@@ -605,13 +620,13 @@ export default function App() {
       try {
         if (actionSpec.isFantasyland) {
           const oppInFL = match.players.some((ps, i) => i !== 0 && ps.inFL);
-          const res = await botClient.solveFantasyland(
+          const res = await withAnalysisTimeout(botClient.solveFantasyland(
             actionSpec.dealtCards,
             match.gameMode,
             match.flMode,
             oppInFL,
             match.numPlayers - 1,
-          );
+          ));
           if (coachReqIdRef.current !== reqId) return;
           const placements: DraftPlacement[] = [
             ...res.move.top.map((card) => ({ card, row: 0 as RowId })),
@@ -646,11 +661,11 @@ export default function App() {
 
         const obs = buildBotObservation(match, 0);
         const tier = deep ? 'deep' : 'alphaofc';
-        const decision = await botClient.analyzePosition(
+        const decision = await withAnalysisTimeout(botClient.analyzePosition(
           obs,
           tier,
           (match.seed ^ match.handNumber ^ (actionSpec.street * 97)) >>> 0,
-        );
+        ));
         if (coachReqIdRef.current !== reqId) return;
 
         setCoach({
@@ -685,6 +700,14 @@ export default function App() {
           deepLoading: false,
           error: err instanceof Error ? err.message : 'Analysis failed',
         }));
+      } finally {
+        if (coachReqIdRef.current === reqId) {
+          setCoach((prev) =>
+            prev.loading || prev.deepLoading
+              ? { ...prev, loading: false, deepLoading: false }
+              : prev,
+          );
+        }
       }
     },
     [isHumanTurn, actionSpec, match],
@@ -965,9 +988,9 @@ export default function App() {
             fourColor={prefs.fourColor}
           />
         ) : (
-          <main className="flex-1 min-h-0 mx-auto w-full max-w-7xl px-4 pt-1.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-3 flex gap-4 overflow-hidden">
+          <main className={`flex-1 min-h-0 mx-auto w-full max-w-7xl px-4 pt-1.5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-3 flex gap-4 ${isHumanFLTurn ? 'flex-col overflow-y-auto overscroll-contain md:flex-row md:overflow-hidden' : 'overflow-hidden'}`}>
             {/* Main Matte Dark Table */}
-            <section className="flex-1 min-h-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2.5 overflow-hidden">
+            <section className={`flex flex-col ${isHumanFLTurn ? 'w-full flex-none min-h-full justify-start gap-2 overflow-visible md:w-auto md:flex-1 md:min-h-0 md:h-full md:justify-between md:gap-2.5 md:overflow-hidden' : 'flex-1 min-h-0 h-full justify-between gap-1.5 sm:gap-2.5 overflow-hidden'}`}>
               {/* Mobile FL Collapsed Opponent Strip */}
               {isHumanFLTurn && !peekOppInFL && (
                 <div className="md:hidden shrink-0 h-10 px-3.5 rounded-2xl bg-[#1c2029] border border-white/[0.06] flex items-center justify-between text-xs">
@@ -1060,6 +1083,7 @@ export default function App() {
               </button>
 
               {/* Hero Borderless Board */}
+              <div className={isHumanFLTurn ? 'shrink-0' : ''}>
               <PlayerBoard
                 title="You"
                 isHuman
@@ -1089,6 +1113,7 @@ export default function App() {
                 }}
                 onStartCardPointer={(card, e) => startCardPointer(card, true, e)}
               />
+              </div>
 
               {/* Unified Bottom Action Dock */}
               {match.phase === 'SHOWDOWN' &&
