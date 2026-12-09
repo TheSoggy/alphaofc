@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "deploy": "pnpm build && npx -y wrangler@4 pages deploy dist --project-name alphaofc --branch main --commit-dirty=true",
     "test": "vitest run",
     "benchmark": "bun run src/engine/benchmark.ts",
     "train:2p": "cd training/python && uv run python train.py --players 2 --resume --search rollout --hidden-dim 320 --num-blocks 6 --sims 400 --iters 10 --total-iters 42 --epochs-per-iter 2 --games-per-iter 4000 --window 10 --samples-per-iter 140000 --batch-size 256 --arena-pairs 300 --arena-sims 320 --gate-every 4 --bench-every 4",
