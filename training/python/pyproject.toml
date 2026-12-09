@@ -1,0 +1,9 @@
+[project]
+name = "alphaofc-trainer"
+version = "0.1.0"
+description = "PyTorch MPS trainer for AlphaOFC 2P/3P Open Face Chinese Poker"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0.0",
+    "torch>=2.5.0",
+]

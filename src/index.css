@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #13161c;
+    color: #f4f4f6;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}
+
+.table-canvas {
+  background-color: #13161c;
+}
+
+.surface-card {
+  background-color: #1c2029;
+}
+
+.felt-surface {
+  background-color: #13161c;
+}
+
+.felt-rail {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.card-shadow {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.card-shadow-lifted {
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.58),
+    0 0 0 2px #f5c430;
+}
+
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-deal-in {
+  animation: dealIn 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lockedShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+.animate-locked-shake {
+  animation: lockedShake 180ms ease-out;
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 190ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+/* Fluid Opponent Card (3-Max side-by-side in 5-col grid) */
+.card-opp {
+  width: 100%;
+  aspect-ratio: 3 / 3.9;
+  max-width: 36px;
+  border-radius: 5px;
+  margin-inline: auto;
+}
+
+/* Fluid Opponent Card (2-Max single centered board) */
+.card-opp-single {
+  width: 100%;
+  aspect-ratio: 3 / 3.9;
+  max-width: 46px;
+  border-radius: 6px;
+  margin-inline: auto;
+}
+
+/* Fluid Hero Board Card inside 5-col grid */
+.card-hero {
+  width: 100%;
+  aspect-ratio: 5 / 6.5;
+  max-width: 64px;
+  border-radius: 9px;
+  margin-inline: auto;
+}
+
+/* Tray Card (S2-S5 normal 3-card streets) */
+.card-tray {
+  width: 58px;
+  height: 76px;
+  border-radius: 10px;
+}
+
+/* Tray Card (Street 1 5-card deal fitting cleanly with Set button) */
+.card-tray-s1 {
+  width: 47px;
+  height: 64px;
+  border-radius: 9px;
+}
+
+/* Small Multi-use Card (FL 2-row tray, Solver dealt/FL, Review modal) */
+.card-size-sm {
+  width: 42px;
+  height: 54px;
+  border-radius: 7px;
+}
+
+@media (max-width: 379px) {
+  .card-tray {
+    width: 52px;
+    height: 68px;
+  }
+
+  .card-tray-s1 {
+    width: 43px;
+    height: 58px;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 639px) and (max-height: 700px) {
+  .card-opp {
+    max-width: 27px;
+  }
+
+  .card-opp-single {
+    max-width: 36px;
+  }
+}
+
+@media (max-width: 639px) and (max-height: 710px) {
+  .card-hero {
+    max-height: 52px;
+    width: auto;
+  }
+
+  .card-tray {
+    width: 48px;
+    height: 60px;
+    border-radius: 8px;
+  }
+
+  .card-tray-s1 {
+    width: 42px;
+    height: 56px;
+    border-radius: 8px;
+  }
+
+  .card-size-sm {
+    width: 38px;
+    height: 46px;
+  }
+}
+
+@media (min-width: 640px) {
+  .card-opp {
+    max-width: 44px;
+    border-radius: 6px;
+  }
+
+  .card-opp-single {
+    max-width: 50px;
+    border-radius: 7px;
+  }
+
+  .card-tray {
+    width: 62px;
+    height: 82px;
+  }
+
+  .card-tray-s1 {
+    width: 58px;
+    height: 76px;
+  }
+
+  .card-size-sm {
+    width: 48px;
+    height: 64px;
+    border-radius: 8px;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 760px) {
+  .card-hero {
+    max-height: 66px;
+    width: auto;
+  }
+}

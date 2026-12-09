@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+*.local
+coverage
+__pycache__/
+training/bin/
+training/shards/
+training/checkpoints/
+training/python/.venv/
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/public/
+android/capacitor-cordova-android-plugins/
+

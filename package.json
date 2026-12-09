@@ -1,0 +1,34 @@
+{
+  "name": "ofc-poker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "benchmark": "bun run src/engine/benchmark.ts",
+    "train:2p": "cd training/python && uv run python train.py --players 2 --resume --search rollout --hidden-dim 320 --num-blocks 6 --sims 400 --iters 10 --total-iters 42 --epochs-per-iter 2 --games-per-iter 4000 --window 10 --samples-per-iter 140000 --batch-size 256 --arena-pairs 300 --arena-sims 320 --gate-every 4 --bench-every 4",
+    "train:3p": "cd training/python && uv run python train.py --players 3 --resume --search rollout --hidden-dim 320 --num-blocks 6 --sims 360 --iters 10 --total-iters 28 --epochs-per-iter 2 --games-per-iter 2200 --window 10 --samples-per-iter 140000 --batch-size 256 --arena-pairs 180 --arena-sims 300 --gate-every 4 --bench-every 4",
+    "apk:debug": "pnpm build && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk npx cap sync android && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=$HOME/Library/Android/sdk ./android/gradlew -p android assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.1.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/cli": "^9.1.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.5"
+  }
+}
