@@ -8,6 +8,9 @@
  */
 
 export type Card = number;
+export const JOKER_BLACK = 52;
+export const JOKER_RED = 53;
+export const isJoker = (card: Card): boolean => card === JOKER_BLACK || card === JOKER_RED;
 
 export const RANK_CHARS = '23456789TJQKA';
 export const SUIT_CHARS = 'cdhs';
@@ -55,15 +58,19 @@ export function rankWord(rank2to14: number, plural = false): string {
 }
 
 export function cardToString(card: Card): string {
+  if (isJoker(card)) return card === JOKER_BLACK ? 'Xb' : 'Xr';
   return RANK_CHARS[card >> 2] + SUIT_CHARS[card & 3];
 }
 
 export function cardToDisplay(card: Card): string {
+  if (isJoker(card)) return card === JOKER_BLACK ? '🃏' : '🃏';
   return RANK_CHARS[card >> 2] + SUIT_SYMBOLS[card & 3];
 }
 
 export function parseCard(str: string): Card {
   const s = str.trim();
+  if (/^(Xb|XB|joker|JOKER)$/i.test(s)) return JOKER_BLACK;
+  if (/^Xr$/i.test(s)) return JOKER_RED;
   if (s.length !== 2) {
     throw new Error(`Invalid card string: "${str}"`);
   }
@@ -90,6 +97,10 @@ export function createDeck(): Card[] {
     deck[i] = i;
   }
   return deck;
+}
+
+export function createJokerDeck(): Card[] {
+  return [...createDeck(), JOKER_BLACK, JOKER_RED];
 }
 
 /** Fast deterministic PRNG (Mulberry32). */

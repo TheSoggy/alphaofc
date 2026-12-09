@@ -1036,7 +1036,8 @@ export default function App() {
                     </span>
                     <div className="mt-0.5 text-xs text-zinc-400">
                       {match.numPlayers}-Max ·{' '}
-                      {prefs.gameMode === 'pineapple' ? 'Pineapple' : 'Classic'}
+                      {prefs.gameMode.startsWith('pineapple') ? 'Pineapple' : 'Classic'}
+                      {prefs.gameMode.endsWith('-jokers') ? ' + Jokers' : ''}
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 text-zinc-500" />

@@ -308,7 +308,7 @@ class ParallelBotWorkerPool {
     const useLeaf =
       cfg.searchKind === 'leaf1ply_sh' &&
       usedNN &&
-      obs.gameMode === 'pineapple' &&
+      obs.gameMode.startsWith('pineapple') &&
       !isEndgame;
 
     const k1 = Math.min(ranked.length, cfg.k1);

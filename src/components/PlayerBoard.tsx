@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eye } from 'lucide-react';
 import type { Card } from '../engine/cards';
-import { RANK_CHARS, SUIT_SYMBOLS, rankIdx, suitOf } from '../engine/cards';
+import { isJoker, RANK_CHARS, SUIT_SYMBOLS, rankIdx, suitOf } from '../engine/cards';
 import {
   CAT_FLUSH,
   CAT_FULL_HOUSE,
@@ -457,6 +457,7 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
           <span className="text-zinc-400">Mucked:</span>
           <div className="flex items-center gap-1.5 font-bold">
             {discards.map((c) => {
+              if (isJoker(c)) return <span key={`m-${c}`} className="text-fuchsia-300">🃏</span>;
               const r = RANK_CHARS[rankIdx(c)];
               const disp = (r === 'T' ? '10' : r) + SUIT_SYMBOLS[suitOf(c)];
               return (

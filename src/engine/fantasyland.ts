@@ -30,7 +30,7 @@ export interface FantasylandSolveResult {
 }
 
 export function getStayFLEV(gameMode: GameMode): number {
-  return gameMode === 'pineapple' ? 8.7 : 8.5;
+  return gameMode.startsWith('pineapple') ? 8.7 : 8.5;
 }
 
 /**

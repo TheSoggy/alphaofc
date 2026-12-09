@@ -298,7 +298,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
       </div>
 
       {/* DESKTOP VIEW (md+) */}
-      <div className="hidden md:flex flex-1 min-h-0 flex-col justify-between gap-2.5 overflow-hidden">
+      <div className="hidden md:flex flex-1 min-h-0 flex-col justify-start gap-3 overflow-hidden">
         <div className={`shrink-0 grid gap-2.5 ${numPlayers === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {Array.from({ length: numPlayers }).map((_, idx) => {
             const sc = match.scores[idx] ?? 0;

@@ -1,5 +1,5 @@
 import type { Card } from './cards';
-import { createDeck, createRng, shuffleInPlace } from './cards';
+import { createDeck, createJokerDeck, createRng, shuffleInPlace } from './cards';
 import { evaluateBoard, scoreMultiShowdown } from './evaluator';
 import { solveFantasyland } from './fantasyland';
 import {
@@ -27,7 +27,7 @@ import type {
   PlayerId,
   RowId,
 } from './types';
-import { ROW_CAPACITY } from './types';
+import { isPineapple, usesJokers, ROW_CAPACITY } from './types';
 
 export function emptyBoard(): Board {
   return { top: [], mid: [], bot: [] };
@@ -50,17 +50,17 @@ export function getRow(board: Board, row: RowId): Card[] {
 }
 
 export function maxStreetsFor(gameMode: GameMode): number {
-  return gameMode === 'pineapple' ? 5 : 9;
+  return isPineapple(gameMode) ? 5 : 9;
 }
 
 export function streetDealCount(gameMode: GameMode, street: number): number {
   if (street === 1) return 5;
-  return gameMode === 'pineapple' ? 3 : 1;
+  return isPineapple(gameMode) ? 3 : 1;
 }
 
 export function streetPlaceCount(gameMode: GameMode, street: number): number {
   if (street === 1) return 5;
-  return gameMode === 'pineapple' ? 2 : 1;
+  return isPineapple(gameMode) ? 2 : 1;
 }
 
 function makePlayerHandState(flCards: number): PlayerHandState {
@@ -171,10 +171,11 @@ export function dealNewHand(
   const rng = createRng(seed);
   const deck = overrides?.customDeck
     ? overrides.customDeck.slice()
-    : shuffleInPlace(createDeck(), rng);
+    : shuffleInPlace(usesJokers(gameMode) ? createJokerDeck() : createDeck(), rng);
 
-  if (deck.length !== 52) {
-    throw new Error(`Deck must contain 52 cards, got ${deck.length}`);
+  const expectedDeckSize = usesJokers(gameMode) ? 54 : 52;
+  if (deck.length !== expectedDeckSize) {
+    throw new Error(`Deck must contain ${expectedDeckSize} cards for ${gameMode}, got ${deck.length}`);
   }
 
   const players = Array.from({ length: numPlayers }, (_, idx) =>
@@ -296,7 +297,7 @@ function finishShowdown(state: MatchState): MatchState {
   );
 
   const multiShowdown = scoreMultiShowdown(evals);
-  const stayCount = state.gameMode === 'pineapple' ? 14 : 13;
+  const stayCount = isPineapple(state.gameMode) ? 14 : 13;
 
   const nextFLCards = evals.map((ev, idx) =>
     state.players[idx].inFL
@@ -596,7 +597,7 @@ export function hasAnyNonFoulingMove(
       : generateLegalMoves(board, dealt, placeCount);
 
   const testBoard = cloneBoard(board);
-  const live = updateLiveDeckFromLists(board, [], dealt, emptyBoard());
+  const live = updateLiveDeckFromLists(board, [], dealt, emptyBoard(), undefined, usesJokers(gameMode));
   const isFinal = boardCardCount(board) + placeCount === 13;
 
   for (let i = 0; i < moves.length; i++) {

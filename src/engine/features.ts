@@ -132,8 +132,8 @@ function computeRowStats(
 
   for (let i = 0; i < len; i++) {
     const c = cards[i];
-    const ri = c >> 2;
-    const s = c & 3;
+    const ri = Math.min(12, c >> 2);
+    const s = c >= 52 ? 3 : c & 3;
     const r = ri + 2;
     RANK_CNT_SCRATCH[ri]++;
     SUIT_CNT_SCRATCH[s]++;
@@ -378,7 +378,7 @@ function computeRowStats(
   };
 }
 
-const SEEN_52_SCRATCH = new Uint8Array(52);
+const SEEN_52_SCRATCH = new Uint8Array(54);
 const DUMMY_ROW_OUT = new Float32Array(10);
 
 export interface ObsFeatureCache {
@@ -432,7 +432,7 @@ export function buildObsFeatureCache(
   for (let s = 0; s < 4; s++) deadAndLive[65 + s] = liveSuits[s] / 13.0;
 
   const tail = new Float32Array(29);
-  const maxStreets = obs.gameMode === 'pineapple' ? 5.0 : 9.0;
+  const maxStreets = obs.gameMode.startsWith('pineapple') ? 5.0 : 9.0;
   let oppInFLCount = 0;
   for (let o = 0; o < obs.opponents.length; o++) {
     if (obs.opponents[o].inFL) oppInFLCount++;

@@ -203,6 +203,8 @@ export const TopBar: React.FC<TopBarProps> = ({
               [
                 ['pineapple', 'Pineapple'],
                 ['classic', 'Classic'],
+                ['pineapple-jokers', 'Pineapple + Jokers'],
+                ['classic-jokers', 'Classic + Jokers'],
               ] as const
             ).map(([mode, label]) => (
               <button

@@ -216,7 +216,7 @@ function getFLBonusForPlayer(
   }
   if (!qualifiesFantasylandTop(ev.topScore)) return 0;
   let base = 9.5;
-  if (gameMode === 'classic') base = 8.5;
+  if (!gameMode.startsWith('pineapple')) base = 8.5;
   else if (flMode === 'progressive') {
     const cat = scoreCategory(ev.topScore);
     if (cat === CAT_TRIPS) base = 26.0;
@@ -255,7 +255,7 @@ function scoreMultiTerminalOutcome(
 }
 
 export function collectUnseenCardsFromObs(obs: BotObservation): Card[] {
-  const seen = new Uint8Array(52);
+  const seen = new Uint8Array(54);
   for (const c of obs.myBoard.top) seen[c] = 1;
   for (const c of obs.myBoard.mid) seen[c] = 1;
   for (const c of obs.myBoard.bot) seen[c] = 1;
@@ -271,7 +271,7 @@ export function collectUnseenCardsFromObs(obs: BotObservation): Card[] {
   }
 
   const unseen: Card[] = [];
-  for (let c = 0; c < 52; c++) {
+  for (let c = 0; c < (obs.gameMode.endsWith('-jokers') ? 54 : 52); c++) {
     if (seen[c] === 0) unseen.push(c);
   }
   return unseen;
@@ -280,6 +280,7 @@ export function collectUnseenCardsFromObs(obs: BotObservation): Card[] {
 function consumeCardsFromLive(live: LiveDeckState, cards: readonly Card[]): void {
   for (let i = 0; i < cards.length; i++) {
     const c = cards[i];
+    if (c >= 52) { live.unseenCount--; continue; }
     live.ranks[c >> 2]--;
     live.suits[c & 3]--;
     live.suitMasks[c & 3] &= ~(1 << (c >> 2));
@@ -341,6 +342,8 @@ function computeBaseLiveFromObs(obs: BotObservation): LiveDeckState {
     obs.myDiscards,
     obs.dealtCards,
     obs.oppBoard,
+    undefined,
+    obs.gameMode.endsWith('-jokers'),
   );
   if (obs.opponents.length > 1) {
     const opp2 = obs.opponents[1];
@@ -1033,6 +1036,7 @@ function buildFlEnsemble(
     };
     for (let k = 0; k < remDeck.length; k++) {
       const c = remDeck[k];
+      if (c >= 52) continue;
       flLive.ranks[c >> 2]++;
       flLive.suits[c & 3]++;
       flLive.suitMasks[c & 3] |= 1 << (c >> 2);
@@ -1066,7 +1070,7 @@ export function runEvalRoundShard(
   const doLeaf =
     useLeaf1Ply &&
     effModel !== null &&
-    obs.gameMode === 'pineapple' &&
+    obs.gameMode.startsWith('pineapple') &&
     !isEndgame;
 
   const stats: PuctCandidateStats[] = candidatesInput.map((c) => ({
@@ -1294,7 +1298,7 @@ export function runPuctShard(
   const useLeaf =
     cfg.searchKind === 'leaf1ply_sh' &&
     effModel !== null &&
-    obs.gameMode === 'pineapple' &&
+    obs.gameMode.startsWith('pineapple') &&
     !isEndgame;
 
   const k1 = Math.min(ranked.length, cfg.k1);

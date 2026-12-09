@@ -1,6 +1,8 @@
 import type { Card } from './cards';
 
-export type GameMode = 'pineapple' | 'classic';
+export type GameMode = 'pineapple' | 'classic' | 'pineapple-jokers' | 'classic-jokers';
+export const usesJokers = (mode: GameMode): boolean => mode.endsWith('-jokers');
+export const isPineapple = (mode: GameMode): boolean => mode.startsWith('pineapple');
 export type FLMode = 'standard' | 'progressive';
 export type Difficulty = 'fast' | 'club' | 'shark' | 'alphaofc';
 export type NumPlayers = 2 | 3;

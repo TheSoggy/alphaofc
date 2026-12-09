@@ -80,6 +80,8 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
               <p className="text-zinc-300">
                 Pineapple deals 5 cards on S1, then 3 on S2–S5 (place 2, muck 1).
                 Classic deals 5 on S1, then 1 per street S2–S9.
+                Joker variants add two wild jokers; a joker takes the best available rank and suit
+                for its row when hands are scored.
               </p>
             </section>
 

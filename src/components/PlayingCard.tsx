@@ -1,7 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { Card } from '../engine/cards';
-import { RANK_CHARS, rankIdx, suitOf } from '../engine/cards';
+import { isJoker, RANK_CHARS, rankIdx, suitOf } from '../engine/cards';
 
 export type PlayingCardSize =
   | 'opp'
@@ -160,6 +160,18 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
           )}
         </div>
       </div>
+    );
+  }
+
+  if (isJoker(card)) {
+    return (
+      <button type="button" draggable={false} data-playing-card="true"
+        data-drop-card={dropCardId !== undefined ? String(dropCardId) : undefined}
+        onClick={onClick} onPointerDown={onPointerDown} title={title ?? 'Wild Joker'}
+        className={`${sizeCls} relative flex items-center justify-center rounded-lg border bg-gradient-to-br from-white via-fuchsia-50 to-amber-100 text-rose-600 shadow transition-transform ${selected ? 'border-2 border-[#f5c430] -translate-y-1.5' : isDraft ? 'border-2 border-dashed border-[#f5c430]' : 'border-fuchsia-300/70'} ${isGhost ? 'pointer-events-none scale-105 ring-2 ring-[#f5c430]' : ''} ${draggable && !isLocked ? 'cursor-grab touch-none' : 'cursor-pointer'}`}>
+        <span className="text-2xl sm:text-3xl font-black">★</span>
+        <span className="absolute bottom-1 text-[8px] font-extrabold tracking-wide">WILD</span>
+      </button>
     );
   }
 

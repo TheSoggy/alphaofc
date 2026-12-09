@@ -44,7 +44,7 @@ const STRAIGHT_WINDOW_MASKS = new Int32Array([
 ]);
 
 // Reusable scratch buffers for zero-GC inner-loop evaluation.
-const SCRATCH_SEEN = new Uint8Array(52);
+const SCRATCH_SEEN = new Uint8Array(54);
 const SCRATCH_RANK_COUNTS = new Int32Array(13);
 const SCRATCH_SUIT_COUNTS = new Int32Array(4);
 const SCRATCH_OUT_SEEN = new Uint8Array(13);
@@ -61,6 +61,7 @@ export function createLiveDeckState(): LiveDeckState {
 export function computeLiveDeckState(
   knownCards: readonly Card[],
   out: LiveDeckState = createLiveDeckState(),
+  includeJokers = false,
 ): LiveDeckState {
   SCRATCH_SEEN.fill(0);
   for (let i = 0; i < knownCards.length; i++) {
@@ -70,8 +71,9 @@ export function computeLiveDeckState(
   out.suits.fill(0);
   out.suitMasks.fill(0);
   let unseen = 0;
-  for (let c = 0; c < 52; c++) {
+  for (let c = 0; c < (includeJokers ? 54 : 52); c++) {
     if (SCRATCH_SEEN[c] === 0) {
+      if (c >= 52) { unseen++; continue; }
       const r = c >> 2;
       const s = c & 3;
       out.ranks[r]++;
@@ -90,6 +92,7 @@ export function updateLiveDeckFromLists(
   myDealt: readonly Card[],
   oppBoard: Board,
   out: LiveDeckState = createLiveDeckState(),
+  includeJokers = false,
 ): LiveDeckState {
   SCRATCH_SEEN.fill(0);
   for (let i = 0; i < myBoard.top.length; i++) SCRATCH_SEEN[myBoard.top[i]] = 1;
@@ -105,8 +108,9 @@ export function updateLiveDeckFromLists(
   out.suits.fill(0);
   out.suitMasks.fill(0);
   let unseen = 0;
-  for (let c = 0; c < 52; c++) {
+  for (let c = 0; c < (includeJokers ? 54 : 52); c++) {
     if (SCRATCH_SEEN[c] === 0) {
+      if (c >= 52) { unseen++; continue; }
       const r = c >> 2;
       const s = c & 3;
       out.ranks[r]++;
@@ -151,7 +155,7 @@ export function probAtLeast2(outs: number, unseen: number, draws: number): numbe
 
 function getFLEntryValue(topScore: number, gameMode: GameMode, flMode: FLMode): number {
   if (!qualifiesFantasylandTop(topScore)) return 0;
-  if (gameMode === 'classic') return 8.5;
+  if (!gameMode.startsWith('pineapple')) return 8.5;
   if (flMode === 'standard') return 9.5;
   const cat = scoreCategory(topScore);
   if (cat === CAT_TRIPS) return 26.0;
@@ -446,8 +450,10 @@ function summarizeFiveRow(
 
   for (let i = 0; i < len; i++) {
     const c = cards[i];
-    const ri = c >> 2;
-    const s = c & 3;
+    // Partial-row planning treats a joker as an ace of a representative suit;
+    // completed rows are evaluated exactly by eval3/eval5 as wild cards.
+    const ri = Math.min(12, c >> 2);
+    const s = c >= 52 ? 3 : c & 3;
     const r = ri + 2;
     SCRATCH_RANK_COUNTS[ri]++;
     SCRATCH_SUIT_COUNTS[s]++;
@@ -767,7 +773,7 @@ export function evaluatePartialBoard(
   oppInFL = false,
 ): number {
   const effDraws =
-    gameMode === 'pineapple'
+    gameMode.startsWith('pineapple')
       ? Math.max(0, streetsLeft * 2.75)
       : Math.max(0, streetsLeft * 1.0);
 
@@ -1161,7 +1167,7 @@ function rowQuickStrength(cards: readonly Card[], isTop: boolean): number {
   const counts = new Int32Array(13);
   let sum = 0;
   for (let i = 0; i < cards.length; i++) {
-    const ri = cards[i] >> 2;
+    const ri = Math.min(12, cards[i] >> 2);
     counts[ri]++;
     sum += (ri + 2) * 0.04;
   }

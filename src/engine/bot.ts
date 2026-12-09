@@ -21,10 +21,13 @@ export function heuristicBotMove(obs: BotObservation): Move {
     obs.myDiscards,
     obs.dealtCards,
     obs.oppBoard,
+    undefined,
+    obs.gameMode.endsWith('-jokers'),
   );
   if (obs.opponents.length > 1 && !obs.opponents[1].inFL) {
     const b2 = obs.opponents[1].board;
     for (const c of [...b2.top, ...b2.mid, ...b2.bot]) {
+      if (c >= 52) { live.unseenCount--; continue; }
       live.ranks[c >> 2]--;
       live.suits[c & 3]--;
       live.suitMasks[c & 3] &= ~(1 << (c >> 2));

@@ -1,5 +1,5 @@
 import type { Card } from './cards';
-import { rankLabel, rankWord } from './cards';
+import { isJoker, rankLabel, rankWord } from './cards';
 import type {
   BoardEval,
   FLMode,
@@ -7,6 +7,7 @@ import type {
   MultiShowdownResult,
   ShowdownResult,
 } from './types';
+import { isPineapple } from './types';
 
 /**
  * Hand score layout (24-bit positive integer):
@@ -108,7 +109,7 @@ export function scoreV2(score: number): number {
  * Evaluate a 5-card poker hand (Middle or Bottom row) into a comparable integer.
  * Zero allocations.
  */
-export function eval5(c0: Card, c1: Card, c2: Card, c3: Card, c4: Card): number {
+function eval5Natural(c0: Card, c1: Card, c2: Card, c3: Card, c4: Card): number {
   const s0 = c0 & 3;
   const isFlush =
     (c1 & 3) === s0 &&
@@ -201,11 +202,32 @@ export function eval5(c0: Card, c1: Card, c2: Card, c3: Card, c4: Card): number 
   return (CAT_ONE_PAIR << 20) | (d << 16) | (a << 12) | (b << 8) | (c << 4);
 }
 
+export function eval5(c0: Card, c1: Card, c2: Card, c3: Card, c4: Card): number {
+  const cards = [c0, c1, c2, c3, c4];
+  const wild = cards.reduce<number[]>((out, card, i) => (isJoker(card) ? [...out, i] : out), []);
+  if (!wild.length) return eval5Natural(c0, c1, c2, c3, c4);
+  const used = new Set(cards.filter((c) => !isJoker(c)));
+  let best = 0;
+  // Restore joker markers after each recursive branch.
+  const originals = [c0, c1, c2, c3, c4];
+  const run = (depth: number): void => {
+    if (depth === wild.length) { best = Math.max(best, eval5Natural(cards[0], cards[1], cards[2], cards[3], cards[4])); return; }
+    const idx = wild[depth];
+    for (let replacement = 0; replacement < 52; replacement++) {
+      if (used.has(replacement)) continue;
+      used.add(replacement); cards[idx] = replacement; run(depth + 1); used.delete(replacement);
+    }
+    cards[idx] = originals[idx];
+  };
+  run(0);
+  return best;
+}
+
 /**
  * Evaluate a 3-card Top row hand (High Card, One Pair, or Trips only).
  * Zero allocations.
  */
-export function eval3(c0: Card, c1: Card, c2: Card): number {
+function eval3Natural(c0: Card, c1: Card, c2: Card): number {
   let a = (c0 >> 2) + 2;
   let b = (c1 >> 2) + 2;
   let c = (c2 >> 2) + 2;
@@ -225,6 +247,26 @@ export function eval3(c0: Card, c1: Card, c2: Card): number {
     return (CAT_ONE_PAIR << 20) | (b << 16) | (a << 12);
   }
   return (CAT_HIGH_CARD << 20) | (a << 16) | (b << 12) | (c << 8);
+}
+
+export function eval3(c0: Card, c1: Card, c2: Card): number {
+  const cards = [c0, c1, c2];
+  const wild = cards.reduce<number[]>((out, card, i) => (isJoker(card) ? [...out, i] : out), []);
+  if (!wild.length) return eval3Natural(c0, c1, c2);
+  const originals = cards.slice();
+  const used = new Set(cards.filter((c) => !isJoker(c)));
+  let best = 0;
+  const run = (depth: number): void => {
+    if (depth === wild.length) { best = Math.max(best, eval3Natural(cards[0], cards[1], cards[2])); return; }
+    const idx = wild[depth];
+    for (let replacement = 0; replacement < 52; replacement++) {
+      if (used.has(replacement)) continue;
+      used.add(replacement); cards[idx] = replacement; run(depth + 1); used.delete(replacement);
+    }
+    cards[idx] = originals[idx];
+  };
+  run(0);
+  return best;
 }
 
 export function eval5Arr(cards: readonly Card[]): number {
@@ -297,7 +339,7 @@ export function getFLEntryCards(
   flMode: FLMode,
 ): number {
   if (!qualifiesFantasylandTop(topScore)) return 0;
-  if (gameMode === 'classic') return 13;
+  if (!isPineapple(gameMode)) return 13;
   if (flMode === 'standard') return 14;
   const cat = (topScore >>> 20) & 0xf;
   if (cat === CAT_TRIPS) return 17;
