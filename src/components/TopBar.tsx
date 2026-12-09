@@ -137,7 +137,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   }, [settingsOpen, modeMenuOpen]);
 
   const segBtn = (active: boolean) =>
-    `flex-1 h-9 rounded-lg px-2.5 text-xs font-semibold transition cursor-pointer ${
+    `flex flex-1 items-center justify-center h-9 rounded-lg px-2.5 text-center text-xs font-semibold transition cursor-pointer ${
       active
         ? 'bg-[#f5c430]/18 text-[#f5c430] border border-[#f5c430]/55'
         : 'border border-white/[0.08] bg-[#252a36] text-zinc-400 hover:text-zinc-200'

@@ -1,7 +1,7 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import type { Card } from '../engine/cards';
-import { isJoker, RANK_CHARS, rankIdx, suitOf } from '../engine/cards';
+import { isJoker, JOKER_BLACK, RANK_CHARS, rankIdx, suitOf } from '../engine/cards';
 
 export type PlayingCardSize =
   | 'opp'
@@ -164,13 +164,24 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
   }
 
   if (isJoker(card)) {
+    const jokerColor = card === JOKER_BLACK ? 'text-[#18181b]' : 'text-[#dc2626]';
+    const jokerState = isGhost
+      ? 'bg-white shadow-2xl ring-2 ring-[#f5c430] scale-[1.04] border border-black/10'
+      : selected
+        ? 'bg-white card-shadow-lifted -translate-y-1.5 border-2 border-[#f5c430]'
+        : isAutoMuck
+          ? 'bg-white card-shadow border-2 border-rose-500'
+          : isDraft
+            ? 'bg-white card-shadow border-2 border-dashed border-[#f5c430]'
+            : 'bg-white card-shadow border border-black/15';
     return (
       <button type="button" draggable={false} data-playing-card="true"
         data-drop-card={dropCardId !== undefined ? String(dropCardId) : undefined}
         onClick={onClick} onPointerDown={onPointerDown} title={title ?? 'Wild Joker'}
-        className={`${sizeCls} relative flex items-center justify-center rounded-lg border bg-gradient-to-br from-white via-fuchsia-50 to-amber-100 text-rose-600 shadow transition-transform ${selected ? 'border-2 border-[#f5c430] -translate-y-1.5' : isDraft ? 'border-2 border-dashed border-[#f5c430]' : 'border-fuchsia-300/70'} ${isGhost ? 'pointer-events-none scale-105 ring-2 ring-[#f5c430]' : ''} ${draggable && !isLocked ? 'cursor-grab touch-none' : 'cursor-pointer'}`}>
-        <span className="text-2xl sm:text-3xl font-black">★</span>
-        <span className="absolute bottom-1 text-[8px] font-extrabold tracking-wide">WILD</span>
+        className={`${sizeCls} ${jokerState} ${jokerColor} relative block p-0 select-none overflow-visible transition-transform duration-150 ease-out ${isGhost ? 'pointer-events-none' : ''} ${draggable || isLocked ? 'touch-none' : ''} ${draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}>
+        <span className={`pointer-events-none absolute top-[5%] left-[8%] font-black leading-none tabular-nums ${RANK_TEXT_CLASSES[size]}`}>J</span>
+        <span className={`pointer-events-none absolute bottom-[6%] right-[8%] ${PIP_SIZE_CLASSES[size]} flex items-center justify-center font-black leading-none ${size === 'opp' || size === 'opp-single' ? 'text-[12px]' : 'text-2xl'}`}>★</span>
+        {isAutoMuck && <span className="pointer-events-none absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-rose-500 text-white flex items-center justify-center shadow"><X className="h-3 w-3 stroke-[3]" /></span>}
       </button>
     );
   }

@@ -12,7 +12,7 @@ import { ShowdownBanner } from './components/ShowdownBanner';
 import { SpotTrainer } from './components/SpotTrainer';
 import { TopBar } from './components/TopBar';
 import { cardToDisplay, type Card } from './engine/cards';
-import { eval3, eval5 } from './engine/evaluator';
+import { eval3, eval5, evaluateBoard } from './engine/evaluator';
 import {
   applyFantasylandMove,
   applyNormalMove,
@@ -354,9 +354,24 @@ export default function App() {
     return { top, mid, bot };
   }, [match.players, draftPlacements]);
 
+  const humanDraftEval = useMemo(() => {
+    if (
+      humanDraftBoard.top.length !== 3 ||
+      humanDraftBoard.mid.length !== 5 ||
+      humanDraftBoard.bot.length !== 5
+    ) return null;
+    return evaluateBoard(
+      humanDraftBoard.top,
+      humanDraftBoard.mid,
+      humanDraftBoard.bot,
+      prefs.gameMode,
+      prefs.flMode,
+    );
+  }, [humanDraftBoard, prefs.gameMode, prefs.flMode]);
+
   const isFouledDraft = useMemo(
-    () => isHumanTurn && checkPartialBoardFouled(humanDraftBoard),
-    [isHumanTurn, humanDraftBoard],
+    () => isHumanTurn && (humanDraftEval?.fouled ?? checkPartialBoardFouled(humanDraftBoard)),
+    [isHumanTurn, humanDraftBoard, humanDraftEval],
   );
 
   const canConfirm = Boolean(
@@ -1061,7 +1076,7 @@ export default function App() {
                 hasSelectedCard={selectedCard !== null}
                 draggingCard={drag?.card ?? null}
                 hoverRow={drag?.hoverRow ?? null}
-                evalResult={match.evals[0]}
+                evalResult={humanDraftEval ?? match.evals[0]}
                 showdownVsHuman={
                   match.numPlayers === 2 && match.phase === 'SHOWDOWN'
                     ? match.showdown
