@@ -7,19 +7,21 @@ import {
   createMatchState,
   dealNewHand,
 } from '../engine/game';
-import type { Difficulty, FLMode, MatchState, NumPlayers } from '../engine/types';
+import type { Difficulty, FLMode, GameMode, MatchState, NumPlayers } from '../engine/types';
 import { haptics } from '../utils/haptics';
 import { botClient, BotCancelledError } from '../worker/botClient';
 import { PlayerBoard } from './PlayerBoard';
 
 interface BotArenaProps {
   numPlayers: NumPlayers;
+  gameMode: GameMode;
   flMode: FLMode;
   fourColor: boolean;
 }
 
 export const BotArena: React.FC<BotArenaProps> = ({
   numPlayers,
+  gameMode,
   flMode,
   fourColor,
 }) => {
@@ -30,7 +32,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
   ]);
   const [match, setMatch] = useState<MatchState>(() =>
     dealNewHand(
-      createMatchState({ numPlayers, gameMode: 'pineapple', flMode }),
+      createMatchState({ numPlayers, gameMode, flMode }),
     ),
   );
   const [selectedSeatIdx, setSelectedSeatIdx] = useState<0 | 1 | 2>(0);
@@ -43,9 +45,9 @@ export const BotArena: React.FC<BotArenaProps> = ({
     setRunning(false);
     setSelectedSeatIdx(0);
     setMatch(
-      dealNewHand(createMatchState({ numPlayers, gameMode: 'pineapple', flMode })),
+      dealNewHand(createMatchState({ numPlayers, gameMode, flMode })),
     );
-  }, [numPlayers, flMode]);
+  }, [numPlayers, gameMode, flMode]);
 
   useEffect(() => {
     if (running && match.activePlayer !== null) {
@@ -131,7 +133,8 @@ export const BotArena: React.FC<BotArenaProps> = ({
             Bot Arena
           </h2>
           <span className="text-sm font-semibold text-zinc-300 tabular-nums truncate">
-            {numPlayers}-Max · Hand #{match.handNumber}
+            {numPlayers}-Max · {gameMode.startsWith('pineapple') ? 'Pineapple' : 'Classic'}
+            {gameMode.endsWith('-jokers') ? ' + Jokers' : ''} · Hand #{match.handNumber}
           </span>
         </div>
 
@@ -159,7 +162,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
               botClient.cancelPending();
               setRunning(false);
               setMatch(
-                dealNewHand(createMatchState({ numPlayers, gameMode: 'pineapple', flMode })),
+                dealNewHand(createMatchState({ numPlayers, gameMode, flMode })),
               );
             }}
             className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#252a36] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#2d3342] cursor-pointer"

@@ -984,6 +984,7 @@ export default function App() {
         ) : screen === 'arena' ? (
           <BotArena
             numPlayers={prefs.numPlayers}
+            gameMode={prefs.gameMode}
             flMode={prefs.flMode}
             fourColor={prefs.fourColor}
           />
