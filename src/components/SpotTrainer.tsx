@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createDeck, createRng, shuffleInPlace, type Card } from '../engine/cards';
+import { createDeck, createJokerDeck, createRng, shuffleInPlace, type Card } from '../engine/cards';
 import {
   applyFantasylandMove,
   applyNormalMove,
@@ -15,6 +15,7 @@ import type {
   BotDecision,
   BotObservation,
   FLMode,
+  GameMode,
   NumPlayers,
   RowId,
 } from '../engine/types';
@@ -36,6 +37,7 @@ type DrillCategory = 's1' | 'mid' | 'river' | 'fl';
 
 interface SpotTrainerProps {
   numPlayers: NumPlayers;
+  gameMode: GameMode;
   flMode: FLMode;
   fourColor: boolean;
 }
@@ -49,18 +51,25 @@ interface GeneratedSpot {
 function generateDrillSpot(
   category: DrillCategory,
   numPlayers: NumPlayers,
+  gameMode: GameMode,
   flMode: FLMode,
   seed: number,
 ): BotObservation {
   const rng = createRng(seed);
+  const trainerGameMode = gameMode.endsWith('-jokers')
+    ? 'pineapple-jokers'
+    : 'pineapple';
 
   if (category === 'fl') {
-    const deck = shuffleInPlace(createDeck(), rng);
+    const deck = shuffleInPlace(
+      gameMode.endsWith('-jokers') ? createJokerDeck() : createDeck(),
+      rng,
+    );
     const flCards = 14 + (seed % 3); // 14, 15, or 16
     const flDealt = deck.slice(0, flCards);
     return {
       numPlayers,
-      gameMode: 'pineapple',
+      gameMode: trainerGameMode,
       flMode,
       playerIndex: 0,
       myBoard: { top: [], mid: [], bot: [] },
@@ -86,7 +95,7 @@ function generateDrillSpot(
   let state = dealNewHand(
     createMatchState({
       numPlayers,
-      gameMode: 'pineapple',
+      gameMode: trainerGameMode,
       flMode,
       seed,
       button: (numPlayers - 1) as 1 | 2,
@@ -123,7 +132,7 @@ function generateDrillSpot(
   }
 
   const fresh = dealNewHand(
-    createMatchState({ numPlayers, gameMode: 'pineapple', flMode, seed: seed + 1 }),
+    createMatchState({ numPlayers, gameMode: trainerGameMode, flMode, seed: seed + 1 }),
   );
   if (fresh.phase === 'FANTASYLAND_HUMAN') {
     return buildBotObservation(fresh, 0);
@@ -134,13 +143,14 @@ function generateDrillSpot(
 
 export const SpotTrainer: React.FC<SpotTrainerProps> = ({
   numPlayers,
+  gameMode,
   flMode,
   fourColor,
 }) => {
   const [category, setCategory] = useState<DrillCategory>('s1');
   const [spot, setSpot] = useState<GeneratedSpot>(() => ({
     category: 's1',
-    obs: generateDrillSpot('s1', numPlayers, flMode, Date.now() & 0xfffffff),
+    obs: generateDrillSpot('s1', numPlayers, gameMode, flMode, Date.now() & 0xfffffff),
   }));
   const [draftPlacements, setDraftPlacements] = useState<DraftPlacement[]>([]);
   const [selectedCard, setSelectedCard] = useState<Card | null>(
@@ -168,6 +178,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       const nextObs = generateDrillSpot(
         cat,
         numPlayers,
+        gameMode,
         flMode,
         ((Date.now() ^ Math.floor(Math.random() * 1e6)) >>> 0),
       );
@@ -181,12 +192,12 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       setGrading(false);
       soundFx.playDeal();
     },
-    [numPlayers, flMode],
+    [numPlayers, gameMode, flMode],
   );
 
   useEffect(() => {
     loadNewSpot(category);
-  }, [numPlayers, flMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [numPlayers, gameMode, flMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeCount = spot.obs.myInFL ? 13 : spot.obs.street === 1 ? 5 : 2;
   const placedSet = useMemo(
@@ -286,7 +297,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       if (spot.obs.myInFL) {
         const res = await botClient.solveFantasyland(
           spot.obs.dealtCards,
-          'pineapple',
+          spot.obs.gameMode,
           flMode,
           false,
           numPlayers - 1,
@@ -508,7 +519,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
             cancelDrag();
             const res = await botClient.solveFantasyland(
               spot.obs.dealtCards,
-              'pineapple',
+              spot.obs.gameMode,
               flMode,
               false,
               numPlayers - 1,
