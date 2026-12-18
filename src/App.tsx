@@ -965,6 +965,7 @@ export default function App() {
           <BoardSolver
             numPlayers={prefs.numPlayers}
             flMode={prefs.flMode}
+            jokers={prefs.gameMode.endsWith('-jokers')}
             fourColor={prefs.fourColor}
             onNumPlayersChange={(numPlayers: NumPlayers) => {
               setPrefs((p) => ({ ...p, numPlayers }));

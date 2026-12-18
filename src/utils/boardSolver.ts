@@ -1,7 +1,9 @@
 import {
   cardToString,
   createDeck,
+  createJokerDeck,
   createRng,
+  isJoker,
   parseCard,
   shuffleInPlace,
   type Card,
@@ -37,6 +39,7 @@ export interface SolverOpponentInput {
 export interface SolverBoardState {
   numPlayers: NumPlayers;
   flMode: FLMode;
+  jokers: boolean;
   button: PlayerId;
   heroInFL: boolean;
   heroBoard: Board;
@@ -62,10 +65,12 @@ export type SolverValidationResult =
 export function createEmptySolverState(
   numPlayers: NumPlayers = 2,
   flMode: FLMode = 'progressive',
+  jokers = false,
 ): SolverBoardState {
   return {
     numPlayers,
     flMode,
+    jokers,
     button: (numPlayers - 1) as PlayerId,
     heroInFL: false,
     heroBoard: emptyBoard(),
@@ -106,6 +111,13 @@ export function validateAndBuildSolverObservation(
   state: SolverBoardState,
 ): SolverValidationResult {
   const allCards = collectSolverUsedCards(state);
+  if (!state.jokers && allCards.some(isJoker)) {
+    return {
+      ok: false,
+      error: 'Enable Jokers to use joker cards in this spot.',
+      usedCards: new Set(allCards),
+    };
+  }
   const seen = new Set<Card>();
   const dups: Card[] = [];
   for (const c of allCards) {
@@ -176,7 +188,7 @@ export function validateAndBuildSolverObservation(
     }
     const obs: BotObservation = {
       numPlayers: state.numPlayers,
-      gameMode: 'pineapple',
+      gameMode: state.jokers ? 'pineapple-jokers' : 'pineapple',
       flMode: state.flMode,
       playerIndex: 0,
       myBoard: emptyBoard(),
@@ -238,7 +250,7 @@ export function validateAndBuildSolverObservation(
   const isLastToAct = opponentsObs.every((o) => o.inFL || o.street >= street);
   const obs: BotObservation = {
     numPlayers: state.numPlayers,
-    gameMode: 'pineapple',
+    gameMode: state.jokers ? 'pineapple-jokers' : 'pineapple',
     flMode: state.flMode,
     playerIndex: 0,
     myBoard: cloneBoard(state.heroBoard),
@@ -304,6 +316,7 @@ export function parseQuickBoardText(
   const next: SolverBoardState = {
     numPlayers: base.numPlayers,
     flMode: base.flMode,
+    jokers: base.jokers,
     button: base.button,
     heroInFL: false,
     heroBoard: emptyBoard(),
@@ -336,7 +349,7 @@ export function parseQuickBoardText(
       sawO2 = true;
     }
 
-    const tagRe = /\b(T|TOP|M|MID|B|BOT|D|DEALT|X|DISC|DEAD|FL|BTN|P)\s*:/gi;
+    const tagRe = /\b(JOKERS|T|TOP|M|MID|B|BOT|D|DEALT|X|DISC|DEAD|FL|BTN|P)\s*:/gi;
     const matches = Array.from(sec.matchAll(tagRe));
     for (let i = 0; i < matches.length; i++) {
       const m = matches[i];
@@ -344,6 +357,11 @@ export function parseQuickBoardText(
       const valStart = (m.index ?? 0) + m[0].length;
       const valEnd = i + 1 < matches.length ? (matches[i + 1].index ?? sec.length) : sec.length;
       const val = sec.slice(valStart, valEnd).trim();
+
+      if (key === 'JOKERS') {
+        next.jokers = /^(1|ON|TRUE|YES)$/i.test(val);
+        continue;
+      }
 
       if (key === 'BTN') {
         const up = val.toUpperCase();
@@ -413,6 +431,7 @@ export function formatQuickBoardText(state: SolverBoardState): string {
   if (state.dealtCards.length) heroParts.push(`D:${state.dealtCards.map(cardToString).join('')}`);
   if (state.heroDiscards.length) heroParts.push(`X:${state.heroDiscards.map(cardToString).join('')}`);
   heroParts.push(`BTN:${state.button}`);
+  if (state.jokers) heroParts.push('JOKERS:ON');
 
   const chunks = [heroParts.join(' ') || 'T:'];
   for (let i = 0; i < state.numPlayers - 1; i++) {
@@ -433,13 +452,15 @@ export function createRandomSolverSpot(
   numPlayers: NumPlayers,
   flMode: FLMode,
   seed = (Date.now() ^ 0x9e3779b9) >>> 0,
+  jokers = false,
 ): SolverBoardState {
   const rng = createRng(seed);
-  const deck = shuffleInPlace(createDeck(), rng);
+  const gameMode = jokers ? 'pineapple-jokers' : 'pineapple';
+  const deck = shuffleInPlace(jokers ? createJokerDeck() : createDeck(), rng);
   let state = dealNewHand(
     createMatchState({
       numPlayers,
-      gameMode: 'pineapple',
+      gameMode,
       flMode,
       seed,
       button: ((seed >>> 1) % numPlayers) as PlayerId,
@@ -456,6 +477,7 @@ export function createRandomSolverSpot(
       return {
         numPlayers,
         flMode,
+          jokers,
         button: obs.button,
         heroInFL: false,
         heroBoard: cloneBoard(obs.myBoard),
@@ -484,6 +506,8 @@ export function createRandomSolverSpot(
       obs.myDiscards,
       obs.dealtCards,
       obs.oppBoard,
+      undefined,
+      jokers,
     );
     const move = fastSelectMove(
       cloneBoard(obs.myBoard),
@@ -491,7 +515,7 @@ export function createRandomSolverSpot(
       spec.placeCount,
       live,
       Math.max(0, 5 - st),
-      'pineapple',
+      gameMode,
       flMode,
       obs.oppBoard,
       obs.oppInFL,
@@ -499,7 +523,7 @@ export function createRandomSolverSpot(
     state = applyNormalMove(state, move);
   }
 
-  const out = createEmptySolverState(numPlayers, flMode);
+  const out = createEmptySolverState(numPlayers, flMode, jokers);
   out.dealtCards = deck.slice(0, 5);
   return out;
 }

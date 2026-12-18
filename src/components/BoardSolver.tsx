@@ -14,6 +14,8 @@ import {
 import {
   RANK_CHARS,
   SUIT_SYMBOLS,
+  JOKER_BLACK,
+  JOKER_RED,
   cardToDisplay,
   type Card,
 } from '../engine/cards';
@@ -43,6 +45,7 @@ import { PlayingCard } from './PlayingCard';
 interface BoardSolverProps {
   numPlayers: NumPlayers;
   flMode: FLMode;
+  jokers: boolean;
   fourColor: boolean;
   onNumPlayersChange: (n: NumPlayers) => void;
   onFLModeChange: (f: FLMode) => void;
@@ -81,12 +84,13 @@ function suitColorClass(suit: number, fourColor: boolean): string {
 export const BoardSolver: React.FC<BoardSolverProps> = ({
   numPlayers,
   flMode,
+  jokers,
   fourColor,
   onNumPlayersChange,
   onFLModeChange,
 }) => {
   const [solverState, setSolverState] = useState<SolverBoardState>(() =>
-    createRandomSolverSpot(numPlayers, flMode, 20261207),
+    createRandomSolverSpot(numPlayers, flMode, 20261207, jokers),
   );
   const [activeSeat, setActiveSeat] = useState<ActiveSeat>('hero');
   const [target, setTarget] = useState<TargetZone>({ kind: 'dealt' });
@@ -112,17 +116,26 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
       );
     }
     setSolverState((prev) => {
-      if (prev.numPlayers === numPlayers && prev.flMode === flMode) return prev;
+      if (prev.numPlayers === numPlayers && prev.flMode === flMode && prev.jokers === jokers) return prev;
       setDecision(null);
       setSolveError(null);
+      if (prev.jokers !== jokers) {
+        return createRandomSolverSpot(
+          numPlayers,
+          flMode,
+          (Date.now() ^ Math.floor(Math.random() * 1e6)) >>> 0,
+          jokers,
+        );
+      }
       return {
         ...prev,
         numPlayers,
         flMode,
+        jokers,
         button: (prev.button % numPlayers) as PlayerId,
       };
     });
-  }, [numPlayers, flMode]);
+  }, [numPlayers, flMode, jokers]);
 
   const effectiveSeat: ActiveSeat =
     solverState.numPlayers === 2 && activeSeat === 'opp1' ? 'hero' : activeSeat;
@@ -470,6 +483,30 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
           );
         })}
       </div>
+
+      {solverState.jokers && (
+        <div className="grid grid-cols-2 gap-2">
+          {([
+            [JOKER_BLACK, 'Black Joker'],
+            [JOKER_RED, 'Red Joker'],
+          ] as const).map(([card, label]) => {
+            const owner = cardOwnerMap.get(card);
+            return (
+              <button
+                key={card}
+                type="button"
+                onClick={() => handlePickerCardClick(card)}
+                aria-label={`${owner ? 'Remove' : 'Add'} ${label}`}
+                className={`h-12 rounded-xl border flex items-center justify-center gap-2 text-xs font-bold transition cursor-pointer ${owner ? 'border-white/[0.05] bg-black/50 text-zinc-500' : 'border-white/[0.12] bg-[#252a36] text-white hover:border-[#f5c430]/70 hover:bg-[#2e3545] active:scale-95'}`}
+              >
+                <span className={card === JOKER_BLACK ? 'text-zinc-100' : 'text-rose-400'}>J ★</span>
+                <span>{label}</span>
+                {owner && <span className="text-[#f5c430]">{owner}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* 5-Column Giant Rank Buttons for Selected Suit */}
       <div className="grid grid-cols-5 gap-2">
@@ -871,6 +908,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
                     solverState.numPlayers,
                     solverState.flMode,
                     (Date.now() ^ Math.floor(Math.random() * 1e6)) >>> 0,
+                    solverState.jokers,
                   );
                   updateState(() => nextSpot);
                   setTarget({ kind: 'dealt' });
@@ -889,7 +927,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
                 onClick={() => {
                   haptics.tap();
                   updateState(() =>
-                    createEmptySolverState(solverState.numPlayers, solverState.flMode),
+                    createEmptySolverState(solverState.numPlayers, solverState.flMode, solverState.jokers),
                   );
                   setTarget({ kind: 'dealt' });
                   setDesktopRightTab('picker');
@@ -1642,7 +1680,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
                   {targetSummaryText}
                 </div>
                 <div className="text-xs text-zinc-400 tabular-nums">
-                  {52 - cardOwnerMap.size} cards available
+                  {(solverState.jokers ? 54 : 52) - cardOwnerMap.size} cards available
                 </div>
               </div>
               <button
