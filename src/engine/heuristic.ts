@@ -12,6 +12,7 @@ import {
   botRoyalty,
   eval3,
   eval5,
+  evaluateBoard,
   midRoyalty,
   qualifiesFantasylandTop,
   scoreCategory,
@@ -780,6 +781,53 @@ export function evaluatePartialBoard(
   const topS = summarizeTopRow(board.top, live, effDraws, gameMode, flMode, oppInFL);
   const midS = summarizeFiveRow(board.mid, 1, live, effDraws, gameMode, oppInFL);
   const botS = summarizeFiveRow(board.bot, 2, live, effDraws, gameMode, oppInFL);
+
+  // A completed joker board must be judged using one globally legal set of
+  // wildcard assignments. Independent row maxima can foul a board even when
+  // lowering a joker's value makes all three rows legal.
+  if (
+    gameMode.endsWith('-jokers') &&
+    board.top.length === 3 &&
+    board.mid.length === 5 &&
+    board.bot.length === 5
+  ) {
+    const exact = evaluateBoard(board.top, board.mid, board.bot, gameMode, flMode);
+    if (exact.fouled) return -120;
+
+    const syncExactRow = (
+      row: RowSummary,
+      score: number,
+      royalty: number,
+      rowId: 0 | 1 | 2,
+    ) => {
+      const category = scoreCategory(score);
+      const strength = scoreToStrength(score);
+      const winProb = estimateRowWinProb(rowId, score, oppInFL);
+      row.exactScore = score;
+      row.minMadeCat = category;
+      row.minMadeScore = score;
+      row.maxPossibleCat = category;
+      row.strength = strength;
+      row.strengthFloor = strength;
+      row.strengthCeil = strength;
+      row.expectedRoyalty = royalty;
+      row.expectedWinProb = winProb;
+      row.expectedWinVal = 2 * winProb - 1;
+      row.expectedStayVal =
+        rowId === 0
+          ? category === CAT_TRIPS ? getStayFLEV(gameMode) : 0
+          : rowId === 2 && category >= CAT_QUADS
+            ? getStayFLEV(gameMode)
+            : 0;
+      row.expectedFLVal = rowId === 0
+        ? getFLEntryValue(score, gameMode, flMode)
+        : 0;
+    };
+
+    syncExactRow(topS, exact.topScore, exact.topRoyalty, 0);
+    syncExactRow(midS, exact.midScore, exact.midRoyalty, 1);
+    syncExactRow(botS, exact.botScore, exact.botRoyalty, 2);
+  }
 
   // Hard foul checks (exact scores, monotonic lower bounds, and category feasibility).
   if (topS.complete && midS.complete && midS.exactScore < topS.exactScore) {
