@@ -390,8 +390,8 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
   return (
     <div className="relative w-full py-0.5">
       {!hideHeader && (
-        <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span
               className="h-6 w-6 rounded-full bg-[#1f242e] text-white text-xs inline-flex items-center justify-center shrink-0"
               aria-hidden="true"
@@ -438,7 +438,7 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
                 setShowMucks((v) => !v);
               }}
               aria-label={`View mucked cards (${discards.length})`}
-              className={`h-7 rounded-full border px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums transition ${
+              className={`h-8 rounded-full border px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums transition ${
                 discards.length > 0
                   ? 'border-white/[0.1] bg-[#1f242e] text-zinc-100 hover:border-[#f5c430]/50 cursor-pointer'
                   : 'border-white/[0.06] bg-[#1f242e]/60 text-zinc-500 cursor-default'
@@ -453,7 +453,7 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
 
       {/* Floating Mucked Cards Popover */}
       {showMucks && discards.length > 0 && (
-        <div className="absolute right-1 top-9 z-20 rounded-xl border border-white/[0.12] bg-[#1c2029] px-3 py-1.5 shadow-xl flex items-center gap-2 text-xs">
+        <div className="absolute right-1 top-9 z-20 max-w-[calc(100%-0.5rem)] rounded-xl border border-white/[0.12] bg-[#1c2029] px-3 py-1.5 shadow-xl flex flex-wrap items-center gap-2 text-xs">
           <span className="text-zinc-400">Mucked:</span>
           <div className="flex items-center gap-1.5 font-bold">
             {discards.map((c) => {
@@ -501,7 +501,7 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
               }`}
             >
               {/* Left Eval & Royalty Rail */}
-              <div className="w-[54px] sm:w-[76px] shrink-0 flex flex-col items-end justify-center gap-1 text-right">
+              <div className="w-[48px] min-[380px]:w-[54px] sm:w-[76px] shrink-0 flex flex-col items-end justify-center gap-1 text-right">
                 <span
                   className={`text-xs font-medium leading-tight truncate max-w-full ${
                     isFouled ? 'text-rose-300' : meta.label ? 'text-zinc-200' : 'text-zinc-500'
@@ -549,7 +549,7 @@ export const PlayerBoard: React.FC<PlayerBoardProps> = ({
               </div>
 
               {/* 5-Column Fluid Card Grid (Top row centered at col-start-2) */}
-              <div className="flex-1 grid grid-cols-5 gap-1 sm:gap-1.5 max-w-[335px] sm:max-w-[370px]">
+              <div className="flex-1 grid grid-cols-5 gap-1 sm:gap-1.5 max-w-[335px] sm:max-w-[370px] lg:max-w-[420px] xl:max-w-[460px]">
                 {Array.from({ length: r.cap }).map((_, slotIdx) => {
                   const colStartCls = r.cap === 3 && slotIdx === 0 ? 'col-start-2' : '';
                   const card = r.cards[slotIdx];

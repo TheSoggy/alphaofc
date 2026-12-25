@@ -214,7 +214,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   haptics.tap();
                   onGameModeChange(mode);
                 }}
-                className={`${segBtn(gameMode === mode)} w-full min-w-0 whitespace-nowrap`}
+                className={`${segBtn(gameMode === mode)} w-full min-w-0 px-1.5 text-[11px] sm:text-xs truncate`}
               >
                 {label}
               </button>
@@ -287,7 +287,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   );
 
   return (
-    <header className="w-full shrink-0 bg-[#13161c] pt-[calc(0.25rem+env(safe-area-inset-top))] pb-0.5 px-4 sm:px-5 z-30 lg:border-b lg:border-white/[0.06]">
+    <header className="w-full shrink-0 bg-[#13161c] pt-[calc(0.25rem+env(safe-area-inset-top))] pb-0.5 safe-px z-30 lg:border-b lg:border-white/[0.06]">
       {/* MOBILE HEADER (<lg): Matches Reference Screenshot */}
       <div className="lg:hidden flex h-12 w-full items-center justify-between gap-2">
         {/* Left: Mode Grid Button on Play, < Back Button on secondary screens */}
@@ -430,7 +430,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           </nav>
 
           {screen === 'play' && (
-            <div className="flex items-center gap-3 border-l border-white/[0.08] pl-3 text-xs tabular-nums whitespace-nowrap min-w-0">
+            <div className="flex items-center gap-2 xl:gap-3 border-l border-white/[0.08] pl-2.5 xl:pl-3 text-xs tabular-nums whitespace-nowrap min-w-0 overflow-hidden">
               <span className="text-zinc-400">Hand {Math.max(1, handNumber)}</span>
               {scores.map((sc, idx) => (
                 <div key={idx} className="flex items-center gap-1.5 shrink-0">
@@ -493,7 +493,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             </button>
 
             {settingsOpen && (
-              <div className="hidden lg:block absolute right-0 top-full mt-2 z-50 w-72 rounded-2xl border border-white/[0.1] bg-[#1c2029] p-4 shadow-2xl space-y-3">
+              <div className="hidden lg:block absolute right-0 top-full mt-2 z-50 w-80 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/[0.1] bg-[#1c2029] p-4 shadow-2xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-white">
                     Table Settings
@@ -537,7 +537,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               aria-label="New Match"
             >
               <RotateCcw className="h-4 w-4" />
-              <span>New</span>
+              <span className="hidden xl:inline">New</span>
             </button>
           )}
         </div>
@@ -551,7 +551,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] px-5 pt-3.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5 animate-sheet-up"
+            className="w-full max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] safe-px pt-3.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5 animate-sheet-up"
           >
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-center justify-between">
@@ -604,7 +604,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] px-5 pt-3.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5 animate-sheet-up"
+            className="w-full max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] safe-px pt-3.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl space-y-3.5 animate-sheet-up"
           >
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-center justify-between">
@@ -618,7 +618,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
               {MODES.map(({ id, label, desc, Icon }) => {
                 const active = screen === id;
                 return (

@@ -20,7 +20,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] px-4 pt-3 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-[#f4f4f6] shadow-2xl space-y-3 animate-sheet-up"
+        className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] safe-px pt-3 sm:p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-[#f4f4f6] shadow-2xl space-y-3 animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-white/20" />
@@ -98,7 +98,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
         )}
 
         {tab === 'royalties' && (
-          <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 text-xs tabular-nums">
             <div className="rounded-xl border border-white/[0.07] bg-[#13161c] p-2.5">
               <h4 className="mb-1.5 font-bold text-[#f5c430]">Top</h4>
               <div className="space-y-1 text-zinc-300">

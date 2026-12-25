@@ -445,7 +445,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
                 haptics.tap();
                 setTarget(pz.zone);
               }}
-              className={`flex-1 h-8 rounded-lg border text-xs font-bold transition cursor-pointer ${
+              className={`flex-1 h-9 rounded-lg border text-xs font-bold transition cursor-pointer ${
                 active
                   ? 'border-[#f5c430]/75 bg-[#f5c430]/18 text-[#f5c430]'
                   : 'border-white/[0.08] bg-[#252a36] text-zinc-400 hover:text-zinc-200'
@@ -652,7 +652,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
               <span className="w-7 text-xs font-semibold text-zinc-500 shrink-0 text-right">
                 {r.label}
               </span>
-              <div className="flex-1 grid grid-cols-5 gap-1.5 max-w-[340px]">
+              <div className="flex-1 grid grid-cols-5 gap-1.5 max-w-[340px] lg:max-w-[400px]">
                 {Array.from({ length: r.cap }).map((_, idx) => {
                   const colStartCls = r.cap === 3 && idx === 0 ? 'col-start-2' : '';
                   const committedCard = r.cards[idx];
@@ -800,12 +800,12 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
   const bestEv = decision?.candidates[0]?.ev ?? decision?.ev ?? 0;
 
   return (
-    <main className="flex-1 min-h-0 mx-auto w-full max-w-7xl px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-3 flex flex-col gap-2.5 overflow-hidden">
+    <main className="flex-1 min-h-0 mx-auto w-full max-w-7xl safe-px pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:py-3 flex flex-col gap-2.5 overflow-hidden">
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3.5 overflow-hidden">
         {/* Left / Mobile Full View */}
         <section className="flex-1 min-h-0 h-full flex flex-col justify-between gap-1.5 sm:gap-2 overflow-hidden">
           {/* Top Control Strip */}
-          <div className="shrink-0 flex items-center justify-between gap-1.5">
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <div className="h-9 flex items-center rounded-xl border border-white/[0.08] bg-[#1c2029] p-0.5 text-xs shrink-0">
                 {([2, 3] as const).map((n) => (
@@ -1007,7 +1007,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
 
             {/* Active Seat Board */}
             {effectiveSeat === 'hero' ? (
-              <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-hidden">
+              <div className="flex-1 min-h-0 flex flex-col justify-start sm:justify-center gap-2 overflow-y-auto overscroll-contain py-0.5">
                 {!solverState.heroInFL ? (
                   renderHeroBoardRows((row) =>
                     openPickerFor({ kind: 'hero', row }),
@@ -1106,7 +1106,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
                 const oppIdx: 0 | 1 = effectiveSeat === 'opp1' ? 1 : 0;
                 const opp = solverState.opponents[oppIdx];
                 return (
-                  <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5 overflow-hidden">
+                  <div className="flex-1 min-h-0 flex flex-col justify-start sm:justify-center gap-2.5 overflow-y-auto overscroll-contain py-0.5">
                     <div className="rounded-2xl border border-white/[0.07] bg-[#1c2029] p-3 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-white">
@@ -1307,7 +1307,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
           </div>
 
           {/* DESKTOP VIEW: Opponents + Hero + Dealt/Muck */}
-          <div className="hidden lg:flex flex-1 min-h-0 flex-col justify-between gap-2 overflow-hidden">
+          <div className="hidden lg:flex flex-1 min-h-0 flex-col justify-between gap-2 overflow-y-auto overscroll-contain pr-0.5">
             <div
               className={`shrink-0 grid gap-2.5 ${
                 solverState.numPlayers === 3 ? 'grid-cols-2' : 'grid-cols-1 max-w-md'
@@ -1525,15 +1525,15 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
           </div>
 
           {desktopRightTab === 'picker' ? (
-            <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-y-auto overscroll-contain">
               {renderCardPickerGrid()}
               <div className="shrink-0 flex items-center justify-between text-xs text-zinc-400 border-t border-white/[0.07] pt-2 tabular-nums">
                 <span>Tap card to place or remove</span>
-                <span>{52 - cardOwnerMap.size} remaining</span>
+                <span>{(solverState.jokers ? 54 : 52) - cardOwnerMap.size} remaining</span>
               </div>
             </div>
           ) : (
-            <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-y-auto overscroll-contain">
               {!validation.ok && (
                 <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-200">
                   {validation.error}
@@ -1671,7 +1671,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] px-3.5 pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl space-y-2.5 animate-sheet-up"
+            className="w-full max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] safe-px pt-2.5 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl space-y-2.5 animate-sheet-up"
           >
             <div className="mx-auto h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-center justify-between gap-2">
@@ -1707,7 +1707,7 @@ export const BoardSolver: React.FC<BoardSolverProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-3 shadow-2xl animate-sheet-up"
+            className="w-full sm:max-w-lg max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-3 shadow-2xl animate-sheet-up"
           >
             <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-white/20" />
             <div className="flex items-center justify-between">

@@ -354,7 +354,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       : null;
 
   return (
-    <div className="flex-1 min-h-0 mx-auto w-full max-w-5xl px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-3 flex flex-col justify-between gap-2 sm:gap-2.5 overflow-hidden">
+    <div className="flex-1 min-h-0 mx-auto w-full max-w-3xl safe-px pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:py-3 flex flex-col justify-between gap-2 sm:gap-2.5 overflow-y-auto overscroll-contain">
       {/* Mobile FL Collapsed Opponent Strip */}
       {spot.obs.myInFL && !peekOppInFL && (
         <div className="md:hidden shrink-0 h-10 px-3.5 rounded-2xl bg-[#1c2029] border border-white/[0.06] flex items-center justify-between text-xs">
@@ -396,7 +396,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
         )}
 
         {spot.obs.opponents.length === 1 ? (
-          <div className="max-w-[340px] mx-auto w-full">
+          <div className="max-w-[340px] lg:max-w-[400px] mx-auto w-full">
             <PlayerBoard
               title="Opponent"
               isHuman={false}
@@ -436,7 +436,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       </div>
 
       {/* Middle Drill Info & Street Bar */}
-      <div className="shrink-0 rounded-2xl bg-[#1c2029] border border-white/[0.06] px-4 py-2 flex items-center justify-between gap-2">
+      <div className="shrink-0 rounded-2xl bg-[#1c2029] border border-white/[0.06] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
         <div className="flex items-baseline gap-2 min-w-0">
           <span className="text-sm font-bold text-white">Trainer</span>
           <span className="text-xs font-semibold text-zinc-400 tabular-nums truncate">
@@ -547,9 +547,9 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
           onConfirm={handleSubmitDrill}
         />
       ) : (
-        <div className="shrink-0 rounded-2xl border border-white/[0.08] bg-[#1c2029] px-4 py-3 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-sm font-bold tabular-nums min-w-0 truncate">
+        <div className="shrink-0 rounded-2xl border border-white/[0.08] bg-[#1c2029] px-3.5 sm:px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-bold tabular-nums min-w-0">
               {feedback.flBestSummary ? (
                 <span className="text-white">
                   Best:{' '}
@@ -623,7 +623,7 @@ export const SpotTrainer: React.FC<SpotTrainerProps> = ({
       {drag && (
         <div
           className="fixed z-50 pointer-events-none"
-          style={{ left: drag.x - 28, top: drag.y - 42 }}
+          style={{ left: drag.x - 28, top: drag.y - 52 }}
         >
           <PlayingCard card={drag.card} size="tray" fourColor={fourColor} isGhost />
         </div>

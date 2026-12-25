@@ -138,7 +138,7 @@ export const CoachDrawer: React.FC<CoachDrawerProps> = ({
 
       {tab === 'coach' ? (
         <div className="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-hidden">
-          <div className="space-y-2.5">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-0.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-zinc-400 tabular-nums truncate">
                 {coach.candidates.length > 0 && coach.elapsedMs !== undefined
@@ -254,7 +254,7 @@ export const CoachDrawer: React.FC<CoachDrawerProps> = ({
         </div>
       ) : (
         <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
-          <div className="space-y-2.5">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-2.5 pr-0.5">
             <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
               <div className="rounded-xl border border-white/[0.07] bg-[#252a36] p-2.5">
                 <div className="text-xs text-zinc-400">Net Score</div>
@@ -443,7 +443,7 @@ export const CoachDrawer: React.FC<CoachDrawerProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-h-[82dvh] rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] px-5 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl flex flex-col gap-3 overflow-hidden animate-sheet-up"
+          className="w-full max-h-[85dvh] rounded-t-2xl border-t border-white/[0.12] bg-[#1c2029] safe-px pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl flex flex-col gap-3 overflow-hidden animate-sheet-up"
         >
           <div className="mx-auto h-1 w-10 shrink-0 rounded-full bg-white/20" />
           {panelBody}

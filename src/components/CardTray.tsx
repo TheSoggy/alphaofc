@@ -141,19 +141,19 @@ export const CardTray: React.FC<CardTrayProps> = ({
           hoverTray ? 'ring-1 ring-[#f5c430]/60 bg-[#f5c430]/[0.06]' : ''
         }`}
       >
-        <div className="mb-1.5 flex items-center justify-between gap-1.5">
-          <span className="text-xs font-bold text-[#f5c430] tabular-nums">
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+          <span className="text-xs font-bold text-[#f5c430] tabular-nums shrink-0">
             FL · {placedCount}/13
           </span>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-1 min-[380px]:gap-1.5">
             <button
               type="button"
               onClick={() => {
                 haptics.tap();
                 onSortFL('rank');
               }}
-              className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition cursor-pointer ${
+              className={`h-9 rounded-xl border px-2 min-[380px]:px-2.5 text-xs font-semibold transition cursor-pointer ${
                 flSortMode === 'rank'
                   ? 'border-[#f5c430]/60 bg-[#f5c430]/18 text-[#f5c430]'
                   : 'border-white/[0.08] bg-[#1f242e] text-zinc-200 hover:bg-[#272d3a]'
@@ -167,7 +167,7 @@ export const CardTray: React.FC<CardTrayProps> = ({
                 haptics.tap();
                 onSortFL('suit');
               }}
-              className={`h-9 rounded-xl border px-2.5 text-xs font-semibold transition cursor-pointer ${
+              className={`h-9 rounded-xl border px-2 min-[380px]:px-2.5 text-xs font-semibold transition cursor-pointer ${
                 flSortMode === 'suit'
                   ? 'border-[#f5c430]/60 bg-[#f5c430]/18 text-[#f5c430]'
                   : 'border-white/[0.08] bg-[#1f242e] text-zinc-200 hover:bg-[#272d3a]'
@@ -182,7 +182,7 @@ export const CardTray: React.FC<CardTrayProps> = ({
                 onSolverAutoSetFL();
               }}
               disabled={flSolverLoading}
-              className="h-9 rounded-xl border border-[#f5c430]/45 bg-[#1f242e] px-2.5 text-xs font-bold text-[#f5c430] hover:bg-[#272d3a] disabled:opacity-50 transition cursor-pointer"
+              className="h-9 rounded-xl border border-[#f5c430]/45 bg-[#1f242e] px-2 min-[380px]:px-2.5 text-xs font-bold text-[#f5c430] hover:bg-[#272d3a] disabled:opacity-50 transition cursor-pointer"
               title="Auto-set using exact Fantasyland solver"
             >
               {flSolverLoading ? '…' : 'Auto'}
@@ -203,7 +203,7 @@ export const CardTray: React.FC<CardTrayProps> = ({
               type="button"
               onClick={onConfirm}
               disabled={!canConfirm}
-              className={`h-9 rounded-xl px-4 text-xs font-extrabold transition cursor-pointer ${
+              className={`h-9 rounded-xl px-3 min-[380px]:px-4 text-xs font-extrabold transition cursor-pointer ${
                 canConfirm
                   ? isFouledDraft
                     ? 'bg-rose-600 text-white hover:bg-rose-500'
@@ -227,9 +227,9 @@ export const CardTray: React.FC<CardTrayProps> = ({
                 key={idx}
                 className={`flex items-center justify-center ${
                   rowCards.length >= 9
-                    ? '-space-x-1.5 sm:space-x-0 sm:gap-1.5'
+                    ? '-space-x-2 min-[380px]:-space-x-1.5 sm:space-x-0 sm:gap-1.5'
                     : rowCards.length === 8
-                      ? '-space-x-1 sm:space-x-0 sm:gap-1.5'
+                      ? '-space-x-1.5 min-[380px]:-space-x-1 sm:space-x-0 sm:gap-1.5'
                       : 'gap-1 sm:gap-1.5'
                 }`}
               >
@@ -328,7 +328,7 @@ export const CardTray: React.FC<CardTrayProps> = ({
       </div>
 
       {/* Fixed Index Dealt Slots + Square Yellow Set Button */}
-      <div className="flex items-center justify-center gap-1.5 sm:gap-2 select-none">
+      <div className="flex items-center justify-center gap-1 min-[380px]:gap-1.5 sm:gap-2 select-none">
         {dealtCards.map((card) => {
           const isPlaced = placedCards.has(card);
           if (isPlaced) {
@@ -337,7 +337,7 @@ export const CardTray: React.FC<CardTrayProps> = ({
                 key={`slot-${card}`}
                 className={`${
                   isS1 ? 'card-tray-s1' : 'card-tray'
-                } border border-dashed border-white/[0.16] bg-transparent`}
+                } border border-dashed border-white/[0.16] bg-transparent shrink-0`}
               />
             );
           }
@@ -350,8 +350,8 @@ export const CardTray: React.FC<CardTrayProps> = ({
           disabled={!canConfirm}
           className={`${
             isS1
-              ? 'w-[64px] h-[58px] min-[380px]:w-[68px] min-[380px]:h-[64px] sm:w-[88px] sm:h-[76px]'
-              : 'w-[86px] h-[68px] min-[380px]:h-[74px] sm:w-[96px] sm:h-[82px]'
+              ? 'w-[54px] h-[49px] min-[360px]:w-[60px] min-[360px]:h-[56px] min-[380px]:w-[68px] min-[380px]:h-[64px] sm:w-[88px] sm:h-[76px]'
+              : 'w-[72px] h-[60px] min-[380px]:w-[86px] min-[380px]:h-[74px] sm:w-[96px] sm:h-[82px]'
           } rounded-2xl font-extrabold flex flex-col items-center justify-center gap-0.5 transition shrink-0 ${
             canConfirm
               ? isFouledDraft

@@ -111,7 +111,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
         setSeatEngines(next);
       }}
       aria-label={`Seat ${idx + 1} engine`}
-      className="h-9 rounded-xl border border-white/[0.1] bg-[#252a36] px-2.5 text-xs font-semibold text-white outline-none cursor-pointer"
+      className="h-9 min-w-0 max-w-full rounded-xl border border-white/[0.1] bg-[#252a36] px-1.5 sm:px-2.5 text-xs font-semibold text-white outline-none cursor-pointer"
     >
       <option value="alphaofc">AlphaOFC</option>
       <option value="shark">Shark</option>
@@ -125,9 +125,9 @@ export const BotArena: React.FC<BotArenaProps> = ({
     sc > 0 ? 'text-emerald-400' : sc < 0 ? 'text-rose-400' : 'text-white';
 
   return (
-    <div className="flex-1 min-h-0 mx-auto w-full max-w-6xl px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] lg:px-6 lg:py-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+    <div className="flex-1 min-h-0 mx-auto w-full max-w-6xl safe-px pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:py-3 flex flex-col justify-between gap-2.5 overflow-hidden">
       {/* Top Arena Controls */}
-      <div className="shrink-0 rounded-2xl bg-[#1c2029] border border-white/[0.06] px-4 py-2.5 flex items-center justify-between gap-2">
+      <div className="shrink-0 rounded-2xl bg-[#1c2029] border border-white/[0.06] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-baseline gap-2 min-w-0">
           <h2 className="hidden sm:inline text-sm font-bold text-white">
             Bot Arena
@@ -168,7 +168,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
             className="h-9 inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#252a36] px-3 text-xs font-semibold text-zinc-200 hover:bg-[#2d3342] cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
-            Reset
+            <span className="hidden min-[380px]:inline">Reset</span>
           </button>
         </div>
       </div>
@@ -195,7 +195,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
               })}
             </div>
 
-            <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col justify-start sm:justify-center gap-2 overflow-y-auto overscroll-contain py-0.5">
               {match.players.map((ps, idx) => (
                 <div key={idx} className="max-w-[340px] mx-auto w-full">
                   <PlayerBoard
@@ -268,7 +268,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
+            <div className="flex-1 min-h-0 flex flex-col justify-start sm:justify-center overflow-y-auto overscroll-contain py-0.5">
               {(() => {
                 const ps = match.players[clampedSeatIdx];
                 return (
@@ -320,7 +320,7 @@ export const BotArena: React.FC<BotArenaProps> = ({
           })}
         </div>
 
-        <div className="flex-1 min-h-0 flex items-center overflow-hidden">
+        <div className="flex-1 min-h-0 flex items-start lg:items-center overflow-y-auto overscroll-contain py-0.5">
           <div
             className={`w-full grid gap-3 ${
               numPlayers === 3 ? 'grid-cols-3' : 'grid-cols-2 max-w-3xl mx-auto'

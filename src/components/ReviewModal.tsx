@@ -126,7 +126,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] px-3.5 pt-2.5 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[#f4f4f6] shadow-2xl space-y-2.5 animate-sheet-up"
+        className="w-full sm:max-w-3xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl border-t sm:border border-white/[0.12] bg-[#1c2029] safe-px pt-2.5 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] text-[#f4f4f6] shadow-2xl space-y-2.5 animate-sheet-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden mx-auto h-1 w-10 rounded-full bg-white/20" />
@@ -189,7 +189,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {report.entries.map((e, i) => (
                   <button
                     key={i}
@@ -301,7 +301,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                           <span className="w-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">
                             {rk}
                           </span>
-                          <div className="flex gap-1.5">
+                          <div className="flex flex-wrap gap-1 sm:gap-1.5">
                             {pane.board[rk].map((c) => (
                               <PlayingCard
                                 key={c}

@@ -42,12 +42,12 @@ const SIZE_CLASSES: Record<PlayingCardSize, string> = {
 };
 
 const RANK_TEXT_CLASSES: Record<PlayingCardSize, string> = {
-  opp: 'text-[12px] sm:text-[15px]',
-  'opp-single': 'text-[15px] sm:text-lg',
-  sm: 'text-[16px] sm:text-lg',
-  hero: 'text-[22px] min-[390px]:text-[25px] sm:text-[28px]',
-  tray: 'text-[22px] min-[390px]:text-[25px] sm:text-[28px]',
-  'tray-s1': 'text-[19px] sm:text-[24px]',
+  opp: 'text-[11px] min-[390px]:text-[12px] sm:text-[14px] lg:text-[15px]',
+  'opp-single': 'text-[14px] sm:text-[16px] lg:text-[18px]',
+  sm: 'text-[14px] min-[380px]:text-[16px] sm:text-lg',
+  hero: 'text-[17px] min-[360px]:text-[20px] min-[390px]:text-[23px] sm:text-[26px] lg:text-[28px]',
+  tray: 'text-[18px] min-[360px]:text-[21px] min-[390px]:text-[24px] sm:text-[27px]',
+  'tray-s1': 'text-[16px] min-[360px]:text-[18px] min-[390px]:text-[20px] sm:text-[24px]',
 };
 
 const PIP_SIZE_CLASSES: Record<PlayingCardSize, string> = {

@@ -30,7 +30,7 @@ export const ShowdownBanner: React.FC<ShowdownBannerProps> = ({
 
   return (
     <div
-      className={`shrink-0 rounded-2xl border bg-[#1c2029] px-4 py-3 flex items-center justify-between gap-2.5 ${
+      className={`shrink-0 rounded-2xl border bg-[#1c2029] px-3.5 sm:px-4 py-3 flex flex-col min-[440px]:flex-row min-[440px]:items-center justify-between gap-2.5 ${
         isWin
           ? 'border-emerald-500/40'
           : isLoss
@@ -119,11 +119,11 @@ export const ShowdownBanner: React.FC<ShowdownBannerProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 w-full min-[440px]:w-auto">
         <button
           type="button"
           onClick={onReviewHand}
-          className="h-11 rounded-xl bg-[#262c38] border border-white/[0.08] px-4 text-sm font-semibold text-white hover:bg-[#2f3644] transition cursor-pointer"
+          className="flex-1 min-[440px]:flex-none h-11 rounded-xl bg-[#262c38] border border-white/[0.08] px-3.5 sm:px-4 text-sm font-semibold text-white hover:bg-[#2f3644] transition cursor-pointer"
         >
           Review
         </button>
@@ -131,7 +131,7 @@ export const ShowdownBanner: React.FC<ShowdownBannerProps> = ({
         <button
           type="button"
           onClick={onNextHand}
-          className="h-11 rounded-xl bg-[#f5c430] px-5 text-sm font-extrabold text-[#13161c] hover:bg-[#fbcf48] active:scale-[0.98] transition cursor-pointer"
+          className="flex-1 min-[440px]:flex-none h-11 rounded-xl bg-[#f5c430] px-4 sm:px-5 text-sm font-extrabold text-[#13161c] hover:bg-[#fbcf48] active:scale-[0.98] transition cursor-pointer"
         >
           Next Hand
         </button>
